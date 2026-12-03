@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pubquiz Sportopleiding</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#F3F7FB;--text:#0F2A43;--muted:#456078;--card:#FFFFFF;--line:#B9C9D9;--navy:#0F2A43;--lime:#C8F169;--ok:#1F6B2E;--bad:#9B1C1C}
@@ -51,7 +52,7 @@ h2.s{font-size:22px;margin:24px 0 4px}ul.r{padding-left:20px;margin:6px 0}ul.r l
 <header><div class="wrap">
 <h1>PUBQUIZ SPORTOPLEIDING</h1>
 <p>Klas 1B · Organisatiekunde</p>
-<nav role="tablist"><button type="button" role="tab" data-t="info" aria-selected="true">Info</button><button type="button" role="tab" data-t="host" aria-selected="false">Quizmaster</button></nav>
+<nav role="tablist"><button type="button" role="tab" data-t="info" aria-selected="true">Info</button><button type="button" role="tab" data-t="play" aria-selected="false">Meedoen</button><button type="button" role="tab" data-t="host" aria-selected="false">Quizmaster</button></nav>
 </div></header>
 <main><div class="wrap">
 <section id="info">
@@ -80,6 +81,7 @@ h2.s{font-size:22px;margin:24px 0 4px}ul.r{padding-left:20px;margin:6px 0}ul.r l
 <p>Een sportdrankje, een fruitmand en een gouden medaille.</p>
 <p style="color:var(--muted);font-size:14px">Gemaakt door Jelmer, Kenai en Jouke, klas 1B.</p>
 </section>
+<section id="play" class="hide"></section>
 <section id="host" class="hide"></section>
 </div></main>
 <script>
@@ -123,9 +125,9 @@ const Q=[
 const OPT=[{c:'#E21B3C',t:'#fff',s:'▲'},{c:'#1368CE',t:'#fff',s:'◆'},{c:'#D89E00',t:'#1A1A1A',s:'●'},{c:'#26890C',t:'#fff',s:'■'}];
 const $=s=>document.querySelector(s);
 function h(t,a,...c){const e=document.createElement(t);for(const k in (a||{})){if(k==='class')e.className=a[k];else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),a[k]);else e.setAttribute(k,a[k]);}for(const x of c.flat())e.append(x);return e;}
-let G={teams:[],q:-1,phase:'setup',ticks:{}},unlocked=false;
-try{const s=localStorage.getItem('pq-gh');if(s)G=Object.assign(G,JSON.parse(s));}catch(e){}
-const save=()=>{try{localStorage.setItem('pq-gh',JSON.stringify(G));}catch(e){}};
+const HOST_ID='pubquiz-sportopleiding-1b-x7k2q9';
+let G={phase:'lobby',q:-1,teams:[],signups:[]},ticks={},unlocked=false,conns=new Map(),peer=null,conn=null,isHost=false,linked=false,hostStatus='',msg='',rt=null;
+const pid=(()=>{const n=()=>Math.random().toString(36).slice(2,10);try{let v=localStorage.getItem('pq-pid');if(!v){v=n();localStorage.setItem('pq-pid',v);}return v;}catch(e){return n();}})();
 function qnum(i){const r=Q[i][0];let n=0,tot=0;Q.forEach((x,j)=>{if(x[0]===r){tot++;if(j<=i)n++;}});return r+', vraag '+n+' van '+tot;}
 function opt(i,text,mode){const o=OPT[i];return h('div',{class:'opt'+(mode?' '+mode:''),style:'background:'+o.c+';color:'+o.t},h('span',{'aria-hidden':'true'},o.s),h('span',null,text));}
 function board(rows){
@@ -133,24 +135,95 @@ function board(rows){
  const tb=h('tbody');s.forEach((r,i)=>tb.append(h('tr',null,h('td',null,String(i+1)),h('td',null,r.name),h('td',null,String(r.score)))));
  return h('table',null,h('thead',null,h('tr',null,h('th',null,'#'),h('th',null,'Team'),h('th',null,'Punten'))),tb);
 }
-function go(o){Object.assign(G,o);save();render();}
-function reset(){if(confirm('Nieuw spel starten? Alle teams en punten verdwijnen.'))go({teams:[],q:-1,phase:'setup',ticks:{}});}
-function tryCode(){if($('#cd').value.trim().toLowerCase()==='kenai123'){unlocked=true;render();}else $('#cdmsg').textContent='Die code klopt niet.';}
-function render(){
- const f=document.activeElement;if(f&&(f.id==='cd'||f.id==='tn'))return;
+const CODE='kenai123';
+/* ---- quizmaster (host) ---- */
+function pub(){const m={t:'state',G};conns.forEach(c=>{if(c.open)c.send(m);});try{localStorage.setItem('pq-host',JSON.stringify(G));}catch(e){}render();}
+function save(o){if(o.phase&&o.phase!==G.phase)ticks={};G=Object.assign({},G,o);pub();}
+function onHostMsg(c,d){
+ if(!d||typeof d!=='object')return;
+ if(d.t==='hello'){c.pid=String(d.pid);c.send({t:'state',G});return;}
+ if(d.t==='join'){
+  const name=String(d.name||'').trim().slice(0,30),id=String(d.pid);c.pid=id;
+  if(!name)return;
+  if(G.phase!=='lobby'){c.send({t:'err',msg:'De quiz is al gestart.'});return;}
+  if(G.signups.some(t=>t.id!==id&&t.name.toLowerCase()===name.toLowerCase())){c.send({t:'err',msg:'Die teamnaam is al in gebruik.'});return;}
+  const i=G.signups.findIndex(t=>t.id===id);
+  const signups=G.signups.slice();if(i>=0)signups[i]={id,name};else signups.push({id,name});
+  G=Object.assign({},G,{signups});c.send({t:'err',msg:''});pub();
+ }
+}
+function startHost(){
+ isHost=true;if(peer)peer.destroy();conn=null;linked=false;
+ try{const v=JSON.parse(localStorage.getItem('pq-host'));if(v&&v.phase)G=Object.assign({phase:'lobby',q:-1,teams:[],signups:[]},v);}catch(e){}
+ if(typeof Peer==='undefined'){hostStatus='nolib';render();return;}
+ peer=new Peer(HOST_ID);
+ peer.on('open',()=>{hostStatus='ok';render();});
+ peer.on('disconnected',()=>{try{peer.reconnect();}catch(e){}});
+ peer.on('error',e=>{if(e.type==='unavailable-id')hostStatus='taken';else if(hostStatus!=='ok')hostStatus='err';render();});
+ peer.on('connection',c=>{
+  conns.set(c.peer,c);
+  c.on('open',()=>c.send({t:'state',G}));
+  c.on('data',d=>onHostMsg(c,d));
+  c.on('close',()=>conns.delete(c.peer));
+ });
+ render();
+}
+function removeTeam(id){save({signups:G.signups.filter(t=>t.id!==id)});}
+function reset(){if(confirm('Nieuw spel starten? Alle teams en punten verdwijnen.'))save({phase:'lobby',q:-1,teams:[],signups:[]});}
+function tryCode(){if($('#cd').value.trim().toLowerCase()===CODE){unlocked=true;startHost();}else $('#cdmsg').textContent='Die code klopt niet.';}
+/* ---- spelers ---- */
+function retry(){if(isHost||rt)return;linked=false;conn=null;render();rt=setTimeout(()=>{rt=null;connect();},3000);}
+function connect(){
+ if(isHost||!peer||peer.destroyed)return;
+ const c=peer.connect(HOST_ID,{reliable:true});
+ c.on('open',()=>{conn=c;linked=true;c.send({t:'hello',pid});render();});
+ c.on('data',d=>{if(!d)return;if(d.t==='state'){G=d.G;render();}else if(d.t==='err'){msg=d.msg||'';render();}});
+ c.on('close',retry);c.on('error',retry);
+}
+function startPlayer(){
+ if(typeof Peer==='undefined')return;
+ peer=new Peer();
+ peer.on('open',connect);
+ peer.on('disconnected',()=>{try{peer.reconnect();}catch(e){}});
+ peer.on('error',e=>{if(['peer-unavailable','network','server-error','socket-error','socket-closed'].includes(e.type))retry();});
+}
+function renderPlay(){
+ const f=document.activeElement;if(f&&f.id==='tn')return;
+ const r=$('#play');r.textContent='';
+ if(isHost){r.append(h('div',{class:'note'},'Je bent de quizmaster. Gebruik het tabblad Quizmaster.'));return;}
+ if(typeof Peer==='undefined'){r.append(h('div',{class:'note'},'De verbindingsbibliotheek kon niet laden. Controleer je internet en vernieuw de pagina.'));return;}
+ if(!linked){r.append(h('div',{class:'note'},'Verbinden met de quizmaster… Blijft dit hangen, dan heeft de quizmaster de quiz nog niet geopend.'));return;}
+ const me=G.signups.find(t=>t.id===pid),inGame=G.teams.find(t=>t.id===pid);
+ if(G.phase==='lobby'){
+  const inp=h('input',{type:'text',id:'tn',maxlength:'30',placeholder:'Bijvoorbeeld De Buitenspelers'});inp.value=me?me.name:'';
+  const join=()=>{const v=inp.value.trim();if(!v||!conn)return;msg='';conn.send({t:'join',name:v,pid});};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')join();});
+  r.append(h('div',{class:'meta'},'Voor de start'),h('label',{for:'tn'},'Jullie teamnaam'),inp,
+   h('button',{type:'button',class:'btn',onclick:join},me?'Naam wijzigen':'Doe mee'),h('p',{id:'tmsg',role:'status',style:'color:var(--bad);font-weight:600'},msg));
+  if(me)r.append(h('div',{class:'note'},'Jullie doen mee als '+me.name+'. Wacht tot de quizmaster de quiz start.'));
+  r.append(h('h2',{class:'s'},'Aangemelde teams ('+G.signups.length+')'),h('div',{class:'pl'},...G.signups.map(t=>h('span',null,t.name))));
+  return;
+ }
+ if(!inGame){r.append(h('div',{class:'note'},'De quiz is al gestart. Jullie team stond nog niet in de lijst, vraag het aan de quizmaster.'));return;}
+ if(G.phase==='end'){r.append(h('div',{class:'meta'},'Einde van de quiz'),h('div',{class:'big'},'Eindstand'),board(G.teams));return;}
+ r.append(h('div',{class:'meta'},'De quiz is bezig'),h('div',{class:'big'},inGame.name),h('p',null,'Kijk naar het scherm van de quizmaster. Vraag '+(G.q+1)+' van '+Q.length+'.'),h('h2',{class:'s'},'Stand'),board(G.teams));
+}
+function renderHost(){
+ const f=document.activeElement;if(f&&f.id==='cd')return;
  const r=$('#host');r.textContent='';
  if(!unlocked){
   r.append(h('label',{for:'cd'},'Quizmastercode'),h('input',{id:'cd',type:'password',autocomplete:'off',maxlength:'30'}),
    h('button',{type:'button',class:'btn',onclick:tryCode},'Ontgrendel'),h('p',{id:'cdmsg',role:'status',style:'color:var(--bad);font-weight:600'},''));
   $('#cd').addEventListener('keydown',e=>{if(e.key==='Enter')tryCode();});return;
  }
- if(G.phase==='setup'){
-  const add=()=>{const v=$('#tn').value.trim();if(v){G.teams.push({name:v,score:0});save();render();$('#tn').focus();}};
-  const inp=h('input',{type:'text',id:'tn',maxlength:'30',placeholder:'Bijvoorbeeld De Buitenspelers'});
-  inp.addEventListener('keydown',e=>{if(e.key==='Enter')add();});
-  r.append(h('div',{class:'meta'},'Voorbereiding'),h('label',{for:'tn'},'Teamnaam toevoegen'),inp,h('button',{type:'button',class:'btn',onclick:add},'Toevoegen'),
-   h('div',{class:'pl'},...G.teams.map((t,i)=>h('span',null,t.name,h('button',{type:'button','aria-label':t.name+' verwijderen',onclick:()=>{G.teams.splice(i,1);save();render();}},'×')))));
-  if(G.teams.length)r.append(h('button',{type:'button',class:'btn',onclick:()=>go({phase:'question',q:0,ticks:{}})},'Start de quiz ('+G.teams.length+' teams)'));
+ if(hostStatus==='taken'){r.append(h('div',{class:'note'},'Er is al een quizmaster-pagina open (ander tabblad of apparaat). Sluit die eerst en vernieuw deze pagina.'));return;}
+ if(hostStatus==='nolib'||hostStatus==='err'){r.append(h('div',{class:'note'},'Geen verbinding met de server voor teams. Controleer je internet en vernieuw de pagina.'));return;}
+ if(hostStatus!=='ok'){r.append(h('p',null,'Verbinden…'));return;}
+ if(G.phase==='lobby'){
+  r.append(h('div',{class:'meta'},'Voorbereiding'),h('div',{class:'note'},'Laat de teams deze pagina openen en op het tabblad Meedoen een teamnaam invullen. Houd dit tabblad open tijdens de quiz.'),
+   h('h2',{class:'s'},'Aangemelde teams ('+G.signups.length+')'),
+   G.signups.length?h('div',{class:'pl'},...G.signups.map(t=>h('span',null,t.name,h('button',{type:'button','aria-label':t.name+' verwijderen',onclick:()=>removeTeam(t.id)},'×')))):h('p',null,'Nog geen teams.'));
+  if(G.signups.length)r.append(h('button',{type:'button',class:'btn',onclick:()=>save({phase:'question',q:0,teams:G.signups.map(t=>({id:t.id,name:t.name,score:0}))})},'Start de quiz ('+G.signups.length+' teams)'));
   return;
  }
  if(G.phase==='end'){
@@ -161,22 +234,23 @@ function render(){
  const g=h('div',{class:'opts'});
  q[2].forEach((t,i)=>g.append(opt(i,t,G.phase==='question'?'':(i===q[3]?'right':'dim'))));r.append(g);
  if(G.phase==='question'){
-  r.append(h('button',{type:'button',class:'btn',onclick:()=>go({phase:'reveal'})},'Toon antwoord'));
+  r.append(h('button',{type:'button',class:'btn',onclick:()=>save({phase:'reveal'})},'Toon antwoord'));
  }else if(G.phase==='reveal'){
   r.append(h('h2',{class:'s'},'Welke teams hadden het goed?'),
-   h('div',{class:'tick'},...G.teams.map((t,i)=>{const c=h('input',{type:'checkbox',id:'t'+i});c.checked=!!G.ticks[i];c.addEventListener('change',()=>{G.ticks[i]=c.checked;save();});return h('label',{for:'t'+i},c,t.name);})),
-   h('button',{type:'button',class:'btn',onclick:()=>{G.teams.forEach((t,i)=>{if(G.ticks[i])t.score++;});go({phase:'board'});}},'Bevestig en toon stand'));
+   h('div',{class:'tick'},...G.teams.map((t,i)=>{const c=h('input',{type:'checkbox',id:'t'+i});c.checked=!!ticks[i];c.addEventListener('change',()=>{ticks[i]=c.checked;});return h('label',{for:'t'+i},c,t.name);})),
+   h('button',{type:'button',class:'btn',onclick:()=>save({phase:'board',teams:G.teams.map((t,i)=>Object.assign({},t,{score:t.score+(ticks[i]?1:0)}))})},'Bevestig en toon stand'));
  }else{
   r.append(h('h2',{class:'s'},'Tussenstand'),board(G.teams),
-   h('button',{type:'button',class:'btn',onclick:()=>G.q+1<Q.length?go({q:G.q+1,phase:'question',ticks:{}}):go({phase:'end'})},G.q+1<Q.length?'Volgende vraag':'Toon eindstand'));
+   h('button',{type:'button',class:'btn',onclick:()=>G.q+1<Q.length?save({q:G.q+1,phase:'question'}):save({phase:'end'})},G.q+1<Q.length?'Volgende vraag':'Toon eindstand'));
  }
  r.append(h('div',null,h('button',{type:'button',class:'btn alt',onclick:reset},'Nieuw spel')));
 }
+function render(){renderPlay();renderHost();}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
- $('#info').classList.toggle('hide',b.dataset.t!=='info');$('#host').classList.toggle('hide',b.dataset.t!=='host');
+ ['info','play','host'].forEach(id=>$('#'+id).classList.toggle('hide',b.dataset.t!==id));
 }));
-render();
+render();startPlayer();
 </script>
 </body>
 </html>
