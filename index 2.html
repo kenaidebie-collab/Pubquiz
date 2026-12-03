@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pubquiz Sportopleiding</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F7FB;--text:#0F2A43;--muted:#456078;--card:#FFFFFF;--line:#B9C9D9;--navy:#0F2A43;--lime:#C8F169;--ok:#1F6B2E;--bad:#9B1C1C}
+@media (prefers-color-scheme: dark){:root{--bg:#0B1F33;--text:#EAF1F8;--muted:#A9BDD0;--card:#12304D;--line:#3A5F85;--ok:#8FDB9D;--bad:#FF9C9C}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header{background:var(--navy);color:#fff;padding:24px 0 0}
+h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(32px,8vw,52px);color:var(--lime);margin:0;letter-spacing:.02em}
+header p{margin:4px 0 12px;color:#C9D6E2}
+nav{display:flex;gap:4px}
+nav button{background:transparent;color:#C9D6E2;border:0;border-bottom:4px solid transparent;padding:12px 16px;font:600 16px Inter,sans-serif;min-height:44px;cursor:pointer}
+nav button[aria-selected="true"]{color:#fff;border-bottom-color:var(--lime)}
+main{padding:22px 0 60px}
+input[type=text],input[type=password]{width:100%;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);padding:12px;min-height:44px}
+input:focus,button:focus-visible{outline:3px solid var(--lime);outline-offset:1px}
+label{font-weight:600;display:block;margin:12px 0 4px}
+.btn{background:var(--navy);color:#fff;border:2px solid var(--navy);padding:12px 22px;font:600 17px Inter,sans-serif;min-height:48px;cursor:pointer;margin:14px 8px 0 0}
+.btn:hover{background:#17395A}.btn.alt{background:transparent;color:var(--text);border-color:var(--text)}
+.note{padding:12px 14px;margin:14px 0;background:var(--card);border-left:6px solid var(--navy)}
+.hide{display:none}
+.meta{color:var(--muted);font-weight:600;font-size:14px;letter-spacing:.05em;text-transform:uppercase}
+.qt{font-size:clamp(24px,5vw,38px);font-weight:600;line-height:1.25;margin:8px 0 20px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{border:4px solid transparent;font:600 22px Inter,sans-serif;padding:20px 16px;min-height:84px;display:flex;gap:12px;align-items:center}
+.opt.dim{opacity:.3}.opt.right{border-color:var(--text);box-shadow:0 0 0 3px var(--lime)}
+.big{font-family:Anton,Impact,sans-serif;font-size:clamp(34px,9vw,60px);line-height:1.1;margin:6px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);margin:10px 0}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.chip{background:var(--lime);color:var(--navy);padding:8px 16px}
+.chip small{display:block;font-weight:600;letter-spacing:.14em;font-size:12px}
+.chip b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:22px}
+h2.s{font-size:22px;margin:24px 0 4px}ul.r{padding-left:20px;margin:6px 0}ul.r li{margin:6px 0}
+.tick{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.tick label{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);padding:10px 14px;margin:0;min-height:48px;cursor:pointer;font-weight:600}
+.tick input{width:22px;height:22px}
+.pl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pl span{background:var(--card);border:1px solid var(--line);padding:6px 6px 6px 12px;display:flex;gap:8px;align-items:center}
+.pl button{background:transparent;border:0;color:var(--bad);font-size:18px;cursor:pointer;min-width:32px;min-height:32px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>PUBQUIZ SPORTOPLEIDING</h1>
+<p>Klas 1B · Organisatiekunde</p>
+<nav role="tablist"><button type="button" role="tab" data-t="info" aria-selected="true">Info</button><button type="button" role="tab" data-t="host" aria-selected="false">Quizmaster</button></nav>
+</div></header>
+<main><div class="wrap">
+<section id="info">
+<div class="chips">
+<div class="chip"><small>DATUM</small><b>DONDERDAG</b></div>
+<div class="chip"><small>TIJD</small><b>11:45</b></div>
+<div class="chip"><small>LOCATIE</small><b>KLASLOKAAL 202A</b></div>
+<div class="chip"><small>DUUR</small><b>± 60 MIN</b></div>
+</div>
+<p>Kennis, beweging en competitie in één uur. Speel in een team van 3 tot 5 personen en laat zien wie het slimst én het sportiefst is.</p>
+<h2 class="s">Zo speel je mee</h2>
+<ul class="r">
+<li>De quizmaster toont een vraag op het scherm met vier kleuren: rood ▲, blauw ◆, geel ● en groen ■.</li>
+<li>Jullie bespreken het antwoord en houden jullie kleurkaart omhoog.</li>
+<li>Elk goed antwoord is 1 punt. Na elke vraag laat de quizmaster de tussenstand zien.</li>
+<li>Telefoons blijven in je tas. De quizmaster heeft het laatste woord.</li>
+</ul>
+<h2 class="s">Opbouw</h2>
+<ul class="r">
+<li>Ronde 1: algemene kennis (15 vragen)</li>
+<li>Ronde 2: sportvragen (15 vragen)</li>
+<li>Ronde 3: bewegingsronde, live in de zaal (punten apart bijgehouden)</li>
+<li>Ronde 4: schattingsvragen (5 vragen)</li>
+</ul>
+<h2 class="s">Te winnen</h2>
+<p>Een sportdrankje, een fruitmand en een gouden medaille.</p>
+<p style="color:var(--muted);font-size:14px">Gemaakt door Jelmer, Kenai en Jouke, klas 1B.</p>
+</section>
+<section id="host" class="hide"></section>
+</div></main>
+<script>
+const Q=[
+['Ronde 1','Wat is de hoofdstad van Canada?',['Toronto','Ottawa','Vancouver','Montréal'],1],
+['Ronde 1','Hoeveel continenten zijn er?',['5','6','7','8'],2],
+['Ronde 1','In welk jaar begon de Tweede Wereldoorlog?',['1914','1939','1945','1936'],1],
+['Ronde 1','Welk dier wordt ook wel "de koning van de jungle" genoemd?',['Leeuw','Tijger','Olifant','Gorilla'],0],
+['Ronde 1','Welke planeet staat bekend als de Rode Planeet?',['Venus','Jupiter','Mars','Mercurius'],2],
+['Ronde 1','Hoeveel dagen telt een schrikkeljaar?',['366','365','367','364'],0],
+['Ronde 1','Wat is het grootste land ter wereld?',['Canada','Rusland','China','Verenigde Staten'],1],
+['Ronde 1','Welke taal wordt in Brazilië gesproken?',['Spaans','Engels','Portugees','Braziliaans'],2],
+['Ronde 1','Hoeveel zijden heeft een achthoek?',['6','8','7','10'],1],
+['Ronde 1','Wat is de hoofdstad van Australië?',['Sydney','Canberra','Melbourne','Perth'],1],
+['Ronde 1','Wie schilderde de Mona Lisa?',['Van Gogh','Michelangelo','Rembrandt','Leonardo da Vinci'],3],
+['Ronde 1','Wat is het grootste oceaangebied op aarde?',['Atlantische Oceaan','Stille Oceaan','Indische Oceaan','Noordelijke IJszee'],1],
+['Ronde 1','Hoeveel minuten zitten er in 3 uur?',['120','150','240','180'],3],
+['Ronde 1','Welke kleur krijg je als je blauw en geel mengt?',['Groen','Paars','Oranje','Bruin'],0],
+['Ronde 1','Wat is de langste rivier die door Nederland stroomt?',['IJssel','Schelde','Rijn','Vecht'],2],
+['Ronde 2','Uit hoeveel spelers bestaat een voetbalteam op het veld?',['9','10','12','11'],3],
+['Ronde 2','Hoe lang duurt een officiële voetbalwedstrijd?',['90 minuten','80 minuten','100 minuten','120 minuten'],0],
+['Ronde 2','Welke sport beoefent Max Verstappen?',['Rally','Motorcross','Formule 1','Wielrennen'],2],
+['Ronde 2','Hoeveel olympische ringen heeft het olympische logo?',['4','6','5','7'],2],
+['Ronde 2','In welke sport wordt de Tour de France gereden?',['Wielrennen','Atletiek','Schaatsen','Zwemmen'],0],
+['Ronde 2','Welke kleur kaart betekent uitsluiting in hockey?',['Groen','Rood','Geel','Blauw'],1],
+['Ronde 2','Hoeveel sets moet je winnen in een herentenniswedstrijd op Wimbledon?',['3','2','4','5'],0],
+['Ronde 2','Wat is de hoogste score mogelijk met één beurt (drie pijlen) bij darts?',['200','180','150','120'],1],
+['Ronde 2','Welke Nederlandse schaatser won meerdere olympische titels op de 5 en 10 km?',['Jorrit Bergsma','Kjeld Nuis','Ireen Wüst','Sven Kramer'],3],
+['Ronde 2','Uit hoeveel spelers bestaat een volleybalteam in het veld?',['7','5','6','8'],2],
+['Ronde 2','Welke sport wordt beoefend door Femke Bol?',['Atletiek','Zwemmen','Turnen','Roeien'],0],
+['Ronde 2','Hoeveel kilometer is een marathon?',['35 km','42,195 km','21,097 km','50 km'],1],
+['Ronde 2','In welke sport wordt een shuttle gebruikt?',['Squash','Tafeltennis','Tennis','Badminton'],3],
+['Ronde 2','Hoe heet het stadion van Ajax?',['Philips Stadion','De Kuip','Johan Cruijff ArenA','GelreDome'],2],
+['Ronde 2','Welke sport staat bekend als "The Beautiful Game"?',['Voetbal','Basketbal','Rugby','Hockey'],0],
+['Ronde 4','Hoeveel toeschouwers pasten er oorspronkelijk in Camp Nou?',['60.000','99.000','80.000','120.000'],1],
+['Ronde 4','Hoeveel kilometer loopt een profvoetballer gemiddeld in een wedstrijd?',['5 tot 6 km','15 tot 18 km','10 tot 13 km','20 tot 25 km'],2],
+['Ronde 4','Hoeveel Olympische Zomerspelen zijn er gehouden sinds 1896 (t/m Parijs 2024)?',['28','30','33','26'],1],
+['Ronde 4','Hoeveel gram weegt een officiële voetbal?',['600 tot 650 g','250 tot 300 g','410 tot 450 g','800 tot 850 g'],2],
+['Ronde 4','Hoe oud werd Johan Cruijff?',['63','68','74','58'],1]
+];
+const OPT=[{c:'#E21B3C',t:'#fff',s:'▲'},{c:'#1368CE',t:'#fff',s:'◆'},{c:'#D89E00',t:'#1A1A1A',s:'●'},{c:'#26890C',t:'#fff',s:'■'}];
+const $=s=>document.querySelector(s);
+function h(t,a,...c){const e=document.createElement(t);for(const k in (a||{})){if(k==='class')e.className=a[k];else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),a[k]);else e.setAttribute(k,a[k]);}for(const x of c.flat())e.append(x);return e;}
+let G={teams:[],q:-1,phase:'setup',ticks:{}},unlocked=false;
+try{const s=localStorage.getItem('pq-gh');if(s)G=Object.assign(G,JSON.parse(s));}catch(e){}
+const save=()=>{try{localStorage.setItem('pq-gh',JSON.stringify(G));}catch(e){}};
+function qnum(i){const r=Q[i][0];let n=0,tot=0;Q.forEach((x,j)=>{if(x[0]===r){tot++;if(j<=i)n++;}});return r+', vraag '+n+' van '+tot;}
+function opt(i,text,mode){const o=OPT[i];return h('div',{class:'opt'+(mode?' '+mode:''),style:'background:'+o.c+';color:'+o.t},h('span',{'aria-hidden':'true'},o.s),h('span',null,text));}
+function board(rows){
+ const s=[...rows].sort((a,b)=>b.score-a.score);
+ const tb=h('tbody');s.forEach((r,i)=>tb.append(h('tr',null,h('td',null,String(i+1)),h('td',null,r.name),h('td',null,String(r.score)))));
+ return h('table',null,h('thead',null,h('tr',null,h('th',null,'#'),h('th',null,'Team'),h('th',null,'Punten'))),tb);
+}
+function go(o){Object.assign(G,o);save();render();}
+function reset(){if(confirm('Nieuw spel starten? Alle teams en punten verdwijnen.'))go({teams:[],q:-1,phase:'setup',ticks:{}});}
+function tryCode(){if($('#cd').value.trim().toLowerCase()==='kenai123'){unlocked=true;render();}else $('#cdmsg').textContent='Die code klopt niet.';}
+function render(){
+ const f=document.activeElement;if(f&&(f.id==='cd'||f.id==='tn'))return;
+ const r=$('#host');r.textContent='';
+ if(!unlocked){
+  r.append(h('label',{for:'cd'},'Quizmastercode'),h('input',{id:'cd',type:'password',autocomplete:'off',maxlength:'30'}),
+   h('button',{type:'button',class:'btn',onclick:tryCode},'Ontgrendel'),h('p',{id:'cdmsg',role:'status',style:'color:var(--bad);font-weight:600'},''));
+  $('#cd').addEventListener('keydown',e=>{if(e.key==='Enter')tryCode();});return;
+ }
+ if(G.phase==='setup'){
+  const add=()=>{const v=$('#tn').value.trim();if(v){G.teams.push({name:v,score:0});save();render();$('#tn').focus();}};
+  const inp=h('input',{type:'text',id:'tn',maxlength:'30',placeholder:'Bijvoorbeeld De Buitenspelers'});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')add();});
+  r.append(h('div',{class:'meta'},'Voorbereiding'),h('label',{for:'tn'},'Teamnaam toevoegen'),inp,h('button',{type:'button',class:'btn',onclick:add},'Toevoegen'),
+   h('div',{class:'pl'},...G.teams.map((t,i)=>h('span',null,t.name,h('button',{type:'button','aria-label':t.name+' verwijderen',onclick:()=>{G.teams.splice(i,1);save();render();}},'×')))));
+  if(G.teams.length)r.append(h('button',{type:'button',class:'btn',onclick:()=>go({phase:'question',q:0,ticks:{}})},'Start de quiz ('+G.teams.length+' teams)'));
+  return;
+ }
+ if(G.phase==='end'){
+  r.append(h('div',{class:'meta'},'Einde van de quiz'),h('div',{class:'big'},'Eindstand'),board(G.teams),h('button',{type:'button',class:'btn alt',onclick:reset},'Nieuw spel'));return;
+ }
+ const q=Q[G.q];
+ r.append(h('div',{class:'meta'},qnum(G.q)+' · '+(G.q+1)+' van '+Q.length),h('div',{class:'qt'},q[1]));
+ const g=h('div',{class:'opts'});
+ q[2].forEach((t,i)=>g.append(opt(i,t,G.phase==='question'?'':(i===q[3]?'right':'dim'))));r.append(g);
+ if(G.phase==='question'){
+  r.append(h('button',{type:'button',class:'btn',onclick:()=>go({phase:'reveal'})},'Toon antwoord'));
+ }else if(G.phase==='reveal'){
+  r.append(h('h2',{class:'s'},'Welke teams hadden het goed?'),
+   h('div',{class:'tick'},...G.teams.map((t,i)=>{const c=h('input',{type:'checkbox',id:'t'+i});c.checked=!!G.ticks[i];c.addEventListener('change',()=>{G.ticks[i]=c.checked;save();});return h('label',{for:'t'+i},c,t.name);})),
+   h('button',{type:'button',class:'btn',onclick:()=>{G.teams.forEach((t,i)=>{if(G.ticks[i])t.score++;});go({phase:'board'});}},'Bevestig en toon stand'));
+ }else{
+  r.append(h('h2',{class:'s'},'Tussenstand'),board(G.teams),
+   h('button',{type:'button',class:'btn',onclick:()=>G.q+1<Q.length?go({q:G.q+1,phase:'question',ticks:{}}):go({phase:'end'})},G.q+1<Q.length?'Volgende vraag':'Toon eindstand'));
+ }
+ r.append(h('div',null,h('button',{type:'button',class:'btn alt',onclick:reset},'Nieuw spel')));
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',String(x===b)));
+ $('#info').classList.toggle('hide',b.dataset.t!=='info');$('#host').classList.toggle('hide',b.dataset.t!=='host');
+}));
+render();
+</script>
+</body>
+</html>
